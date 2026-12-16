@@ -1,0 +1,285 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 664" width="920" height="664" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Jennah Architecture Diagram</title>
+  <desc id="arch-desc">Architecture of Jennah showing Clients and Interfaces connecting through agentgateway (data plane) and jennah-proxy (:8090) to Upstream LLMs and MCP servers and the Jennah Control Plane (:8080 gRPC, :8085 ext_authz), backed by transactional SQL storage (PostgreSQL 16+, YugabyteDB, or Google Cloud Spanner).</desc>
+
+  <defs>
+    <!-- Subtle architectural dot grid -->
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#d9dfe9" opacity="0.7" />
+    </pattern>
+
+    <!-- Soft card shadow -->
+    <filter id="card-shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#14161f" flood-opacity="0.06" />
+    </filter>
+
+    <!-- Hero card shadow -->
+    <filter id="hero-shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#7e6410" flood-opacity="0.10" />
+    </filter>
+
+    <!-- Control plane background gradient -->
+    <linearGradient id="hero-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffdf7" />
+      <stop offset="100%" stop-color="#f9f4e4" />
+    </linearGradient>
+
+    <!-- Storage background gradient -->
+    <linearGradient id="storage-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f4f6fb" />
+      <stop offset="100%" stop-color="#edf1f8" />
+    </linearGradient>
+
+    <!-- Arrow markers -->
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#7c879c" />
+    </marker>
+    <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b89128" />
+    </marker>
+  </defs>
+
+  <!-- Outer frame -->
+  <rect x="12" y="12" width="896" height="640" rx="16" fill="#f9fafc" stroke="#e3e7f0" stroke-width="1.25" />
+  <rect x="13" y="13" width="894" height="638" rx="15" fill="url(#dot-grid)" />
+
+  <!-- =================================================================== -->
+  <!-- TIER 1: CLIENTS & INTERFACES                                        -->
+  <!-- =================================================================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="48" y="36" width="824" height="92" rx="12" fill="#ffffff" stroke="#d8dfeb" stroke-width="1.25" />
+  </g>
+  <!-- Top navy accent line on Clients card -->
+  <path d="M 60 36.6 L 860 36.6" stroke="#162f4d" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
+
+  <!-- Clients icon (layered terminals/nodes) -->
+  <g transform="translate(68, 52)" fill="none" stroke="#162f4d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="1" y="2" width="16" height="12" rx="2.5" />
+    <path d="M 5 7 L 7.5 9.2 L 5 11.4" />
+    <line x1="9.5" y1="11.2" x2="13" y2="11.2" />
+  </g>
+  <text x="95" y="65" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="650" fill="#14161f" letter-spacing="-0.01em">Clients &amp; Interfaces</text>
+  <text x="852" y="64" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5e6778">LLM / MCP requests · memory · datasets · approvals · governance</text>
+
+  <!-- 5 Client Pills (x=68..852, width=784 -> 5 x 144 + 4 x 16 = 784) -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="550" fill="#162f4d">
+    <rect x="68" y="84" width="144" height="28" rx="7" fill="#f4f6fb" stroke="#e0e6f0" stroke-width="1" />
+    <circle cx="84" cy="98" r="3" fill="#cba43d" />
+    <text x="145" y="102" text-anchor="middle">AI Agents</text>
+
+    <rect x="228" y="84" width="144" height="28" rx="7" fill="#f4f6fb" stroke="#e0e6f0" stroke-width="1" />
+    <circle cx="244" cy="98" r="3" fill="#162f4d" opacity="0.55" />
+    <text x="305" y="102" text-anchor="middle">IDEs</text>
+
+    <rect x="388" y="84" width="144" height="28" rx="7" fill="#f4f6fb" stroke="#e0e6f0" stroke-width="1" />
+    <circle cx="404" cy="98" r="3" fill="#162f4d" opacity="0.55" />
+    <text x="465" y="102" text-anchor="middle">Apps &amp; SDKs</text>
+
+    <rect x="548" y="84" width="144" height="28" rx="7" fill="#f4f6fb" stroke="#e0e6f0" stroke-width="1" />
+    <circle cx="564" cy="98" r="3" fill="#162f4d" opacity="0.55" />
+    <text x="625" y="102" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5">jnh CLI</text>
+
+    <rect x="708" y="84" width="144" height="28" rx="7" fill="#f4f6fb" stroke="#e0e6f0" stroke-width="1" />
+    <circle cx="724" cy="98" r="3" fill="#cba43d" />
+    <text x="785" y="102" text-anchor="middle">Web Console</text>
+  </g>
+
+  <!-- =================================================================== -->
+  <!-- CONNECTORS: TIER 1 -> TIER 2                                        -->
+  <!-- =================================================================== -->
+  <!-- Left: LLM & MCP traffic (x=243) -->
+  <line x1="243" y1="128" x2="243" y2="181" stroke="#7c879c" stroke-width="1.6" marker-end="url(#arrow-slate)" />
+  <rect x="176" y="144" width="134" height="22" rx="11" fill="#ffffff" stroke="#d8dfeb" stroke-width="1" />
+  <text x="243" y="159" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="550" fill="#465063">LLM &amp; MCP traffic</text>
+
+  <!-- Right: HTTP/JSON & /mcp (x=677) -->
+  <line x1="677" y1="128" x2="677" y2="181" stroke="#7c879c" stroke-width="1.6" marker-end="url(#arrow-slate)" />
+  <rect x="600" y="144" width="154" height="22" rx="11" fill="#ffffff" stroke="#d8dfeb" stroke-width="1" />
+  <text x="677" y="159" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="550" fill="#465063">HTTP/JSON &amp; /mcp</text>
+
+  <!-- =================================================================== -->
+  <!-- TIER 2: DATA PLANE & PROXY                                          -->
+  <!-- =================================================================== -->
+  <!-- Left Card: agentgateway (x=48..438, w=390) -->
+  <g filter="url(#card-shadow)">
+    <rect x="48" y="186" width="390" height="80" rx="12" fill="#ffffff" stroke="#d8dfeb" stroke-width="1.25" />
+  </g>
+  <!-- Shield / Gateway icon -->
+  <g transform="translate(68, 204)" fill="none" stroke="#162f4d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 9 1.5 L 16 4.5 V 9.5 C 16 13.8 12.9 16.7 9 18 C 5.1 16.7 2 13.8 2 9.5 V 4.5 L 9 1.5 Z" />
+    <path d="M 6.5 9.8 L 8.3 11.6 L 12 7.8" stroke="#cba43d" stroke-width="1.8" />
+  </g>
+  <text x="95" y="218" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#14161f">agentgateway</text>
+  <!-- Badge -->
+  <rect x="284" y="202" width="136" height="22" rx="11" fill="#eef2f8" stroke="#d5deec" stroke-width="1" />
+  <text x="352" y="217" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#162f4d">data plane · :3000</text>
+  <text x="95" y="244" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5e6778">LLM routing &amp; MCP federation</text>
+
+  <!-- Right Card: jennah-proxy (x=482..872, w=390) -->
+  <g filter="url(#card-shadow)">
+    <rect x="482" y="186" width="390" height="80" rx="12" fill="#ffffff" stroke="#d8dfeb" stroke-width="1.25" />
+  </g>
+  <!-- Bridge / Proxy icon -->
+  <g transform="translate(502, 204)" fill="none" stroke="#162f4d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 3 6 H 15 M 12 3 L 15 6 L 12 9" />
+    <path d="M 15 13 H 3 M 6 10 L 3 13 L 6 16" />
+  </g>
+  <text x="529" y="218" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#14161f">jennah-proxy</text>
+  <!-- Badge -->
+  <rect x="794" y="202" width="60" height="22" rx="11" fill="#eef2f8" stroke="#d5deec" stroke-width="1" />
+  <text x="824" y="217" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#162f4d">:8090</text>
+  <text x="529" y="244" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5e6778">REST gateway &amp; Remote MCP server</text>
+
+  <!-- =================================================================== -->
+  <!-- CONNECTORS: TIER 2 -> TIER 3                                        -->
+  <!-- =================================================================== -->
+  <!-- Allowed upstream (x=158) -->
+  <line x1="158" y1="266" x2="158" y2="325" stroke="#7c879c" stroke-width="1.6" marker-end="url(#arrow-slate)" />
+  <rect x="93" y="284" width="130" height="22" rx="11" fill="#ffffff" stroke="#d8dfeb" stroke-width="1" />
+  <text x="158" y="299" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="550" fill="#465063">Allowed upstream</text>
+
+  <!-- ext_authz & OTLP (x=376) - Gold governance flow -->
+  <line x1="376" y1="266" x2="376" y2="325" stroke="#b89128" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-gold)" />
+  <rect x="278" y="284" width="196" height="22" rx="11" fill="#f7f0dc" stroke="#dfca88" stroke-width="1" />
+  <text x="376" y="299" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#7e6410">ext_authz &amp; OTLP · :8085</text>
+
+  <!-- gRPC (:8080) (x=677) -->
+  <line x1="677" y1="266" x2="677" y2="325" stroke="#7c879c" stroke-width="1.6" marker-end="url(#arrow-slate)" />
+  <rect x="623" y="284" width="108" height="22" rx="11" fill="#ffffff" stroke="#d8dfeb" stroke-width="1" />
+  <text x="677" y="299" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#465063">gRPC · :8080</text>
+
+  <!-- =================================================================== -->
+  <!-- TIER 3: UPSTREAM PROVIDERS & JENNAH CONTROL PLANE                   -->
+  <!-- =================================================================== -->
+  <!-- Left Card: Upstream LLMs & MCP (x=48..268, w=220, h=164) -->
+  <g filter="url(#card-shadow)">
+    <rect x="48" y="330" width="220" height="164" rx="12" fill="#ffffff" stroke="#d8dfeb" stroke-width="1.25" />
+  </g>
+  <!-- Cloud icon -->
+  <g transform="translate(66, 347)" fill="none" stroke="#162f4d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 5.5 14.5 H 14.2 C 16 14.5 17.5 13.1 17.5 11.3 C 17.5 9.6 16.2 8.2 14.5 8.1 C 14 5.5 11.7 3.5 9 3.5 C 6.2 3.5 3.9 5.6 3.5 8.3 C 2.1 8.7 1 10 1 11.5 C 1 13.2 2.4 14.5 4.2 14.5 Z" />
+  </g>
+  <text x="92" y="361" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="650" fill="#14161f">Upstream LLMs &amp; MCP</text>
+
+  <!-- Provider chips inside Upstream card -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="550" fill="#323b4d">
+    <rect x="64" y="376" width="188" height="23" rx="6" fill="#f4f6fb" stroke="#e3e7f0" stroke-width="1" />
+    <circle cx="77" cy="387.5" r="2.5" fill="#7c879c" />
+    <text x="87" y="391.5">Amazon Bedrock</text>
+
+    <rect x="64" y="404" width="188" height="23" rx="6" fill="#f4f6fb" stroke="#e3e7f0" stroke-width="1" />
+    <circle cx="77" cy="415.5" r="2.5" fill="#7c879c" />
+    <text x="87" y="419.5">Google Vertex AI</text>
+
+    <rect x="64" y="432" width="188" height="23" rx="6" fill="#f4f6fb" stroke="#e3e7f0" stroke-width="1" />
+    <circle cx="77" cy="443.5" r="2.5" fill="#7c879c" />
+    <text x="87" y="447.5">OpenAI</text>
+
+    <rect x="64" y="460" width="188" height="23" rx="6" fill="#f4f6fb" stroke="#e3e7f0" stroke-width="1" />
+    <circle cx="77" cy="471.5" r="2.5" fill="#cba43d" />
+    <text x="87" y="475.5">MCP Servers</text>
+  </g>
+
+  <!-- Right Hero Card: Jennah Control Plane (x=304..872, w=568, h=164) -->
+  <g filter="url(#hero-shadow)">
+    <rect x="304" y="330" width="568" height="164" rx="12" fill="url(#hero-bg)" stroke="#cba43d" stroke-width="1.75" />
+  </g>
+
+  <!-- Control Plane Header -->
+  <!-- Emblem icon -->
+  <g transform="translate(324, 345)">
+    <rect x="0" y="0" width="22" height="22" rx="6" fill="#f7f0dc" stroke="#dfca88" stroke-width="1" />
+    <circle cx="11" cy="11" r="4" fill="none" stroke="#7e6410" stroke-width="1.6" />
+    <path d="M 11 4.5 V 7 M 11 15 V 17.5 M 4.5 11 H 7 M 15 11 H 17.5" stroke="#7e6410" stroke-width="1.4" stroke-linecap="round" />
+  </g>
+  <text x="355" y="361" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" fill="#14161f" letter-spacing="-0.01em">Jennah Control Plane</text>
+
+  <!-- Port badges -->
+  <rect x="634" y="345" width="96" height="22" rx="11" fill="#ffffff" stroke="#dfca88" stroke-width="1" />
+  <text x="682" y="360" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#7e6410">:8080 gRPC</text>
+
+  <rect x="738" y="345" width="116" height="22" rx="11" fill="#f7f0dc" stroke="#cba43d" stroke-width="1" />
+  <text x="796" y="360" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#7e6410">:8085 gateway</text>
+
+  <!-- Subtle divider -->
+  <line x1="322" y1="378" x2="854" y2="378" stroke="#eadcb0" stroke-width="1" />
+
+  <!-- 3 Internal Capability Sub-cards (x=322..854, usable=532 -> 3 x 168 + 2 x 14 = 532) -->
+  <!-- Sub-card 1: Identity & Auth -->
+  <rect x="322" y="391" width="168" height="87" rx="8" fill="#ffffff" stroke="#eadcb0" stroke-width="1" />
+  <g transform="translate(335, 404)" fill="none" stroke="#7e6410" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="5.5" cy="7.5" r="3.2" />
+    <path d="M 8.5 7.5 H 14.5 M 12.2 7.5 V 10 M 14.5 7.5 V 9.5" />
+  </g>
+  <text x="357" y="416" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="650" fill="#14161f">Identity &amp; Auth</text>
+  <text x="335" y="440" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5e6778">RBAC &amp; OIDC</text>
+  <text x="335" y="458" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5e6778">Scoped API keys</text>
+
+  <!-- Sub-card 2: Governance -->
+  <rect x="504" y="391" width="168" height="87" rx="8" fill="#ffffff" stroke="#eadcb0" stroke-width="1" />
+  <g transform="translate(517, 404)" fill="none" stroke="#7e6410" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 7 1.5 L 12.5 3.8 V 7.5 C 12.5 10.8 10.1 13.1 7 14.2 C 3.9 13.1 1.5 10.8 1.5 7.5 V 3.8 L 7 1.5 Z" />
+  </g>
+  <text x="537" y="416" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="650" fill="#14161f">Governance</text>
+  <text x="517" y="440" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5e6778">Gateway policies</text>
+  <text x="517" y="458" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5e6778">Budgets &amp; OTLP audit</text>
+
+  <!-- Sub-card 3: System of Record -->
+  <rect x="686" y="391" width="168" height="87" rx="8" fill="#ffffff" stroke="#eadcb0" stroke-width="1" />
+  <g transform="translate(699, 404)" fill="none" stroke="#7e6410" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="7" cy="4" rx="5.2" ry="2.2" />
+    <path d="M 1.8 4 V 11.5 C 1.8 12.7 4.1 13.7 7 13.7 C 9.9 13.7 12.2 12.7 12.2 11.5 V 4" />
+    <path d="M 1.8 7.8 C 1.8 9 4.1 10 7 10 C 9.9 10 12.2 9 12.2 7.8" />
+  </g>
+  <text x="719" y="416" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="650" fill="#14161f">System of Record</text>
+  <text x="699" y="440" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5e6778">Memory &amp; datasets</text>
+  <text x="699" y="458" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5e6778">Ed25519 approvals</text>
+
+  <!-- =================================================================== -->
+  <!-- CONNECTOR: TIER 3 -> TIER 4                                         -->
+  <!-- =================================================================== -->
+  <line x1="588" y1="494" x2="588" y2="545" stroke="#7c879c" stroke-width="1.6" marker-end="url(#arrow-slate)" />
+  <rect x="452" y="508" width="272" height="22" rx="11" fill="#ffffff" stroke="#d8dfeb" stroke-width="1" />
+  <text x="588" y="523" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#465063">Transactional SQL · REPEATABLE READ</text>
+
+  <!-- =================================================================== -->
+  <!-- TIER 4: STORAGE LAYER & SUBTLE LEGEND                               -->
+  <!-- =================================================================== -->
+  <!-- Subtle Legend in bottom-left (x=48..268, y=550..630) -->
+  <rect x="48" y="550" width="220" height="80" rx="12" fill="#ffffff" fill-opacity="0.72" stroke="#e3e7f0" stroke-width="1" />
+  <text x="66" y="571" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="650" fill="#7c879c" letter-spacing="0.06em">TRAFFIC FLOWS</text>
+
+  <line x1="66" y1="591" x2="94" y2="591" stroke="#7c879c" stroke-width="1.6" marker-end="url(#arrow-slate)" />
+  <text x="104" y="595" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#465063">Request &amp; data path</text>
+
+  <line x1="66" y1="613" x2="94" y2="613" stroke="#b89128" stroke-width="1.8" stroke-dasharray="4 2.5" marker-end="url(#arrow-gold)" />
+  <text x="104" y="617" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" fill="#7e6410">Governance &amp; OTLP</text>
+
+  <!-- Storage Card (x=304..872, w=568, h=80) -->
+  <g filter="url(#card-shadow)">
+    <rect x="304" y="550" width="568" height="80" rx="12" fill="url(#storage-bg)" stroke="#c8d2e3" stroke-width="1.25" />
+  </g>
+  <!-- Database icon -->
+  <g transform="translate(324, 563)" fill="none" stroke="#162f4d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="7" cy="3.5" rx="5.5" ry="2.2" />
+    <path d="M 1.5 3.5 V 11.5 C 1.5 12.7 4 13.7 7 13.7 C 10 13.7 12.5 12.7 12.5 11.5 V 3.5" />
+    <path d="M 1.5 7.5 C 1.5 8.7 4 9.7 7 9.7 C 10 9.7 12.5 8.7 12.5 7.5" />
+  </g>
+  <text x="346" y="575" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="650" fill="#162f4d">Unified Transactional SQL Storage</text>
+  <text x="854" y="574" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" fill="#5e6778">Vectors · lexical · bi-temporal graph</text>
+
+  <!-- 3 Database Pills (x=322..854, width=532 -> 204 + 10 + 148 + 10 + 160 = 532) -->
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#14161f">
+    <rect x="322" y="588" width="204" height="28" rx="7" fill="#ffffff" stroke="#d0d9e8" stroke-width="1" />
+    <circle cx="336" cy="602" r="3" fill="#cba43d" />
+    <text x="429" y="606" text-anchor="middle">PostgreSQL 16+ (pgvector)</text>
+
+    <rect x="536" y="588" width="148" height="28" rx="7" fill="#ffffff" stroke="#d0d9e8" stroke-width="1" />
+    <circle cx="550" cy="602" r="3" fill="#162f4d" opacity="0.65" />
+    <text x="615" y="606" text-anchor="middle">YugabyteDB (YSQL)</text>
+
+    <rect x="694" y="588" width="160" height="28" rx="7" fill="#ffffff" stroke="#d0d9e8" stroke-width="1" />
+    <circle cx="708" cy="602" r="3" fill="#162f4d" opacity="0.65" />
+    <text x="779" y="606" text-anchor="middle">Google Cloud Spanner</text>
+  </g>
+</svg>
